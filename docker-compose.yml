@@ -1,0 +1,29 @@
+version: "3.9"
+services:
+  app:
+    build: .
+    env_file: .env
+    depends_on:
+      - selenium
+    restart: unless-stopped
+
+  selenium:
+    image: selenium/standalone-chrome:latest
+    shm_size: "2g"
+    restart: unless-stopped
+    # Persist Chrome profile so WhatsApp session survives restarts
+    volumes:
+      - selenium_data:/home/seluser
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on:
+      - app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
+
+volumes:
+  selenium_data:
